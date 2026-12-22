@@ -156,6 +156,83 @@
     g.push('<g transform="rotate('+rnd(r,-1.5,1.5).toFixed(2)+' 160 160)">'+b.join('')+'</g>');
     return '<svg viewBox="0 0 320 320" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+g.join('')+'</svg>';
   }
+  function paperPortrait(seed){
+    var pg=mk(seed*53+11), pts=[], st=10, i;
+    for(i=0;i<st;i++){ pts.push([8+324*i/st, 7+rnd(pg,-2.5,2.5)]); }
+    for(i=0;i<st;i++){ pts.push([333+rnd(pg,-2.5,2.5), 8+424*i/st]); }
+    for(i=0;i<st;i++){ pts.push([332-324*i/st, 433+rnd(pg,-2.5,2.5)]); }
+    for(i=0;i<st;i++){ pts.push([9+rnd(pg,-2.5,2.5), 432-424*i/st]); }
+    var d=dpath(pts)+' Z', uid='q'+seed;
+    var out='<path d="'+d+'" fill="'+PAP+'" stroke="#b9a481" stroke-width="1"/>';
+    out+='<defs><radialGradient id="'+uid+'g" cx="40%" cy="28%" r="80%">'
+      +'<stop offset="0" stop-color="#F1E4C7"/><stop offset="0.62" stop-color="#E4D3B2"/><stop offset="1" stop-color="#C9B28A"/></radialGradient>'
+      +'<filter id="'+uid+'n" x="0" y="0" width="100%" height="100%">'
+      +'<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" seed="'+(seed+5)+'"/>'
+      +'<feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.34  0 0 0 0 0.22  0 0 0 0.55 0"/></filter></defs>';
+    out+='<path d="'+d+'" fill="url(#'+uid+'g)"/>';
+    out+='<path d="'+d+'" fill="#8a7452" filter="url(#'+uid+'n)" opacity="0.4"/>';
+    for(i=0;i<4;i++){ out+='<circle cx="'+rnd(pg,50,290).toFixed(1)+'" cy="'+rnd(pg,50,400).toFixed(1)+'" r="'+rnd(pg,16,44).toFixed(1)+'" fill="#b99a63" opacity="0.07"/>'; }
+    return out;
+  }
+  function wrapInk(text,maxW,font,mctx){
+    var words=String(text).split(/\s+/), lines=[], cur='';
+    for(var i=0;i<words.length;i++){
+      var t=cur?cur+' '+words[i]:words[i];
+      mctx.font=font;
+      if(mctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=words[i]; }
+      else { cur=t; }
+    }
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  function talPage(seed,nm,items){
+    seed=Math.abs(seed)%97;
+    var r=mk(seed+41), g=[paperPortrait(seed)], b=[];
+    b.push(hrect(r,18,18,304,404,2.2,3.4,0.95));
+    b.push(hrect(r,28,28,284,384,1.6,2.0,0.88));
+    var probe=(nm||'')+' '+(items.length?items[0][1]:'');
+    var isAr=/[\u0600-\u06FF]/.test(probe);
+    var fam=isAr?"'Amiri',serif":"'Cormorant Garamond',Georgia,serif";
+    var mctx=document.createElement('canvas').getContext('2d');
+    var top=nm?110:72, bottom=406, gap=2.4, maxW=250;
+    var fs2=12.6, lh=fs2*1.42, all=[], total=0, pass, i, j, need=0, avail=bottom-top;
+    function layOut(){
+      all=[]; total=0;
+      for(i=0;i<items.length;i++){
+        var lines=wrapInk(items[i][0]+': '+items[i][1],maxW,fs2+'px '+fam,mctx);
+        all.push(lines); total+=lines.length;
+      }
+      need=total*lh+items.length*gap;
+    }
+    layOut();
+    if(need<avail*0.9){
+      fs2=Math.min(15.4,fs2*(avail*0.9/need)); lh=fs2*1.42; layOut();
+    }
+    for(pass=0;pass<5&&need>avail;pass++){
+      var k=avail/need;
+      fs2=Math.max(6.4,fs2*k*0.98); lh=fs2*1.42; layOut();
+    }
+    if(nm){
+      var nfs=Math.max(11,Math.min(23,236/(0.55*Math.max(4,nm.length))));
+      b.push('<text x="170" y="74" text-anchor="middle" fill="'+INK+'" opacity="0.94" font-family="'+fam+'" font-size="'+nfs.toFixed(1)+'" transform="rotate(-1.2 170 68)">'+esc(nm)+'</text>');
+      b.push(hl(r,110,86,230,86,1.0,1.4,14,0.6));
+    }
+    var y=top+Math.max(0,(bottom-top-need)/2)+fs2*0.85;
+    for(i=0;i<all.length;i++){
+      for(j=0;j<all[i].length;j++){
+        if(y>bottom) break;
+        b.push('<text x="'+(170+rnd(r,-1.5,1.5)).toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="'+INK+'" opacity="0.9" font-family="'+fam+'" font-size="'+fs2.toFixed(1)+'" transform="rotate('+rnd(r,-0.8,0.8).toFixed(2)+' 170 '+y.toFixed(0)+')">'+esc(all[i][j])+'</text>');
+        y+=lh;
+      }
+      y+=gap;
+    }
+    var cms=[[30,30],[310,30],[30,410],[310,410]];
+    for(i=0;i<4;i++){ var mx=cms[i][0], my=cms[i][1];
+      b.push(hl(r,mx-7,my,mx+7,my,0.8,1.4,10,0.7));
+      b.push(hl(r,mx,my-7,mx,my+7,0.8,1.4,10,0.7)); }
+    g.push('<g transform="rotate('+rnd(r,-1.2,1.2).toFixed(2)+' 170 220)">'+b.join('')+'</g>');
+    return '<svg viewBox="0 0 340 440" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+g.join('')+'</svg>';
+  }
   function num(v){ var n=parseInt(v,10); return isNaN(n)?null:n; }
   function validDate(d,m,y){
     if(!d||!m||!y) return null;
@@ -213,20 +290,41 @@
     var seed=idx(h,17,8);
     var iA=h%D.tnames_a.length, iB=idx(h,3,D.tnames_b.length);
     var nat=D.natures[iNat], wat=D.waters[iWater];
+    var vOwner=f.yourn.value.trim();
+    var vName=D.tnames_a[iA]+' '+D.tnames_b[iB];
+    var vSigns=D.out.you_s+': '+D.zodiac[z1][0]+' ('+D.natures[EL[c1]][0]+') — '+D.out.them_s+': '+D.zodiac[z2][0]+' ('+D.natures[EL[c2]][0]+')';
+    var vNature=nat[0]+' — '+nat[1];
+    var vDay=D.days[iDay]+(document.documentElement.lang==='ar'?'، ':', ')+D.hours[iHour];
+    var vWater=wat[0]+' — '+wat[1];
+    var vPaper=D.papers[iPaper];
+    var vWords=D.words_pool[iWord];
+    var vVerse=D.verses[iVerse];
+    var vSpan=D.spans[iSpan];
     var rows=[
-      [D.out.owner, esc(f.yourn.value.trim())],
-      [D.out.name, esc(D.tnames_a[iA]+' '+D.tnames_b[iB])],
-      [D.out.signs, esc(D.out.you_s)+': '+esc(D.zodiac[z1][0])+' ('+esc(D.natures[EL[c1]][0])+') — '+esc(D.out.them_s)+': '+esc(D.zodiac[z2][0])+' ('+esc(D.natures[EL[c2]][0])+')'],
-      [D.out.nature, esc(nat[0])+' — '+esc(nat[1])],
-      [D.out.day, esc(D.days[iDay])+(document.documentElement.lang==='ar'?'، ':', ')+esc(D.hours[iHour])],
-      [D.out.water, esc(wat[0])+' — '+esc(wat[1])],
-      [D.out.paper, esc(D.papers[iPaper])],
-      [D.out.words, esc(D.words_pool[iWord])],
-      [D.out.verse, esc(D.verses[iVerse])],
-      [D.out.span, esc(D.spans[iSpan])]
+      [D.out.owner, esc(vOwner)],
+      [D.out.name, esc(vName)],
+      [D.out.signs, esc(vSigns)],
+      [D.out.nature, esc(vNature)],
+      [D.out.day, esc(vDay)],
+      [D.out.water, esc(vWater)],
+      [D.out.paper, esc(vPaper)],
+      [D.out.words, esc(vWords)],
+      [D.out.verse, esc(vVerse)],
+      [D.out.span, esc(vSpan)]
+    ];
+    var ink=[
+      [D.out.name, vName],
+      [D.out.signs, vSigns],
+      [D.out.nature, vNature],
+      [D.out.day, vDay],
+      [D.out.water, vWater],
+      [D.out.paper, vPaper],
+      [D.out.words, vWords],
+      [D.out.verse, vVerse],
+      [D.out.span, vSpan]
     ];
     var html='<p class="head">'+esc(D.out.head)+'</p>';
-    html+='<figure class="talshape">'+talSvg(seed,f.yourn.value.trim())+'<figcaption>'+esc(D.out.fig)+'</figcaption></figure>';
+    html+='<figure class="talshape page">'+talPage(seed,vOwner,ink)+'<figcaption>'+esc(D.out.fig)+'</figcaption></figure>';
     html+='<ul class="meta">'+rows.map(function(r){return '<li><b>'+r[0]+'</b><span>'+r[1]+'</span></li>';}).join('')+'</ul>';
     html+='<p class="name-note">'+esc(D.out.hidden)+'</p>';
     html+='<p class="name-note">'+esc(D.out.name_note)+'</p>';

@@ -334,6 +334,7 @@ html[lang="ar"] .pbtn{font-family:var(--body);font-size:1rem;letter-spacing:0;te
 .pres .head{font-size:1.4rem;color:#EBD08B;text-align:center;margin:0 0 6px}
 html[lang="ar"] .pres .head{font-size:1.6rem}
 .pres .talshape{margin-top:18px}
+.pres .talshape.page svg{width:min(90vw,352px);filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}
 .pres .meta{margin-top:18px}
 .pres .name-note{margin-top:18px;padding-top:14px;border-top:1px solid rgba(201,162,75,.16);
   font-size:.9rem;color:rgba(241,229,205,.62);font-style:italic}
