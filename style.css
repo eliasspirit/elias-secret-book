@@ -47,7 +47,7 @@ html[lang="ar"] .pill{font-family:var(--disp);letter-spacing:0;font-size:.85rem;
   background-image:
     radial-gradient(115% 78% at 50% 26%,rgba(10,8,6,.18) 0%,rgba(10,8,6,.62) 52%,#0A0806 100%),
     linear-gradient(to bottom,rgba(10,8,6,.66),rgba(10,8,6,.34) 42%,#0A0806 100%),
-    url("../img/cover.jpg");
+    url("img/cover.jpg");
   background-size:cover,cover,cover;background-position:center,center,center;background-repeat:no-repeat}
 .cover-frame{position:absolute;inset:24px;border:1px solid rgba(201,162,75,.32);pointer-events:none}
 .cover-frame::before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,162,75,.14)}
@@ -222,7 +222,7 @@ html[dir="ltr"] .gate-note{letter-spacing:.16em;text-transform:uppercase}
     background-image:
       radial-gradient(115% 78% at 50% 26%,rgba(10,8,6,.18) 0%,rgba(10,8,6,.62) 52%,#0A0806 100%),
       linear-gradient(to bottom,rgba(10,8,6,.66),rgba(10,8,6,.34) 42%,#0A0806 100%),
-      url("../img/hero.jpg");
+      url("img/hero.jpg");
     background-position:center,center,0% 58%}
   .cover-frame{inset:12px}
   .bar-in{padding:10px 12px}
