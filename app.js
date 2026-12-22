@@ -158,7 +158,18 @@
     if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d) return null;
     return dt;
   }
-  function nn(str){ var v=0; for(var i=0;i<str.length;i++){ var c=str.charCodeAt(i); if(c!==32) v+=c*(i+1); } return v%97; }
+  var ABJ={"ا":1,"أ":1,"إ":1,"آ":1,"ٱ":1,"ب":2,"ج":3,"د":4,"ه":5,"ة":5,"و":6,"ؤ":6,"ز":7,"ح":8,"ط":9,"ي":10,"ى":10,"ئ":10,"ك":20,"ل":30,"م":40,"ن":50,"س":60,"ع":70,"ف":80,"ص":90,"ق":100,"ر":200,"ش":300,"ت":400,"ث":500,"خ":600,"ذ":700,"ض":800,"ظ":900,"غ":1000};
+  var LAT="abcdefghijklmnopqrstuvwxyz", LATV=[1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8];
+  function lval(ch){
+    if(ABJ[ch]) return ABJ[ch];
+    var c=ch.toLowerCase();
+    if(c==="ä") c="a"; else if(c==="ö") c="o"; else if(c==="ü") c="u";
+    if(c==="ß") return 2;
+    var i=LAT.indexOf(c);
+    return i<0?0:LATV[i];
+  }
+  function nsum(str){ str=String(str||""); var t=0; for(var i=0;i<str.length;i++){ t+=lval(str.charAt(i)); } return t; }
+  function nroot(n){ n=Math.abs(n); if(!n) return 0; while(n>9){ var s=0; while(n>0){ s+=n%10; n=Math.floor(n/10); } n=s; } return n; }
   var CUT=[[20,10],[19,11],[21,0],[20,1],[21,2],[21,3],[23,4],[23,5],[23,6],[23,7],[22,8],[22,9]];
   function zsign(d,m){ return d>=CUT[m-1][0] ? CUT[m-1][1] : (CUT[m-1][1]+11)%12; }
   function idx(h,div,len){ return Math.floor(h/div)%len; }
@@ -174,18 +185,21 @@
     var w1=A.getDay(), w2=B.getDay();
     var z1=zsign(d1,m1), z2=zsign(d2,m2);
     var c1=D.zodiac[z1][1], c2=D.zodiac[z2][1];
-    var n1=nn(f.yourn.value||''), n2=nn(f.theirn.value||'');
+    var yn=f.yourn.value.trim(), ymo=f.yourmo.value.trim(), yfa=f.yourfa.value.trim();
+    var tn=f.theirn.value.trim(), tmo=f.theirmo.value.trim(), tfa=f.theirfa.value.trim();
+    if(!yn||!ymo||!yfa||!tn){ err.hidden=false; res.hidden=true; return; }
+    var s1=nsum(yn), s2=nsum(tn), sm1=nsum(ymo), sf1=nsum(yfa), sm2=nsum(tmo), sf2=nsum(tfa);
+    var r1=nroot(s1), r2=nroot(s2), rm1=nroot(sm1), rf1=nroot(sf1), rm2=nroot(sm2), rf2=nroot(sf2);
     var daysA=Math.floor(A.getTime()/86400000), daysB=Math.floor(B.getTime()/86400000);
     var age=Math.min(90, Math.floor(Math.abs(daysB-daysA)/365.25));
-    var h=(w1+1)*7+(w2+1)*13+d1*3+d2*5+m1*11+m2*17+y1*19+y2*23+n1*29+n2*31
-          +(f.yourmo.value?nn(f.yourmo.value):0)*37+(f.yourfa.value?nn(f.yourfa.value):0)*41
-          +(f.theirn.value?nn(f.theirn.value):0)*43+(f.theirmo.value?nn(f.theirmo.value):0)*47+(f.theirfa.value?nn(f.theirfa.value):0)*67
-          +z1*53+z2*59+age*61;
+    var h=(w1+1)*7+(w2+1)*13+d1*3+d2*5+m1*11+m2*17+y1*19+y2*23
+          +s1*29+s2*31+sm1*37+sf1*41+sm2*43+sf2*47
+          +(r1+r2+rm1+rf1+rm2+rf2)*67+z1*53+z2*59+age*61;
     var e1=EL[c1], e2=EL[c2];
     var iNat=(e1===e2)?e1:((e1+e2+1)%4);
-    var iDay=(w1+w2+z1+z2)%7;
+    var iDay=(w1+w2+z1+z2+r1+r2)%7;
     var iHour=idx(h,3,D.hours.length);
-    var iWater=(m1+m2+n1+n2)%3;
+    var iWater=(m1+m2+rm1+rm2)%3;
     var iVerse=idx(h,5,D.verses.length);
     var iWord=idx(h,7,D.words_pool.length);
     var iSpan=idx(h,11,D.spans.length);
