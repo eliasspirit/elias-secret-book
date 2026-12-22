@@ -102,7 +102,7 @@
     for(i=0;i<3;i++){ out+='<circle cx="'+rnd(pg,40,280).toFixed(1)+'" cy="'+rnd(pg,40,280).toFixed(1)+'" r="'+rnd(pg,14,40).toFixed(1)+'" fill="#b99a63" opacity="0.07"/>'; }
     return out;
   }
-  function talSvg(seed){
+  function talSvg(seed,nm){
     seed=Math.abs(seed)%97;
     var s=seed%8, r=mk(seed), g=[paper(seed)], b=[], cx=160, cy=160, i;
     b.push(hrect(r,20,20,280,280,2.3,3.6,0.95));
@@ -132,7 +132,13 @@
       b.push(hstar(r,cx-34,cy-4,24,1.5));
     }
     b.push(script(r,x0+16,x1-16,101,15));
-    b.push(script(r,x0+16,x1-16,219,15));
+    if(nm){
+      var isAr=/[\u0600-\u06FF]/.test(nm);
+      var fs=Math.max(11,Math.min(26,180/(0.58*Math.max(4,nm.length))));
+      b.push('<text x="160" y="'+(224).toFixed(1)+'" text-anchor="middle" fill="'+INK+'" opacity="0.93" font-family="'+(isAr?"'Amiri',serif":"'Cormorant Garamond',Georgia,serif")+'" font-style="'+(isAr?"normal":"italic")+'" font-size="'+fs.toFixed(1)+'" transform="rotate(-1.8 160 222)">'+esc(nm)+'</text>');
+    } else {
+      b.push(script(r,x0+16,x1-16,219,15));
+    }
     var cms=[[x0+14,y0+14],[x1-14,y0+14],[x0+14,y1-14],[x1-14,y1-14]];
     for(i=0;i<4;i++){ var mx=cms[i][0], my=cms[i][1];
       b.push(hl(r,mx-6,my,mx+6,my,0.8,1.5,10,0.8));
@@ -208,6 +214,7 @@
     var iA=h%D.tnames_a.length, iB=idx(h,3,D.tnames_b.length);
     var nat=D.natures[iNat], wat=D.waters[iWater];
     var rows=[
+      [D.out.owner, esc(f.yourn.value.trim())],
       [D.out.name, esc(D.tnames_a[iA]+' '+D.tnames_b[iB])],
       [D.out.signs, esc(D.out.you_s)+': '+esc(D.zodiac[z1][0])+' ('+esc(D.natures[EL[c1]][0])+') — '+esc(D.out.them_s)+': '+esc(D.zodiac[z2][0])+' ('+esc(D.natures[EL[c2]][0])+')'],
       [D.out.nature, esc(nat[0])+' — '+esc(nat[1])],
@@ -219,7 +226,7 @@
       [D.out.span, esc(D.spans[iSpan])]
     ];
     var html='<p class="head">'+esc(D.out.head)+'</p>';
-    html+='<figure class="talshape">'+talSvg(seed)+'<figcaption>'+esc(D.out.fig)+'</figcaption></figure>';
+    html+='<figure class="talshape">'+talSvg(seed,f.yourn.value.trim())+'<figcaption>'+esc(D.out.fig)+'</figcaption></figure>';
     html+='<ul class="meta">'+rows.map(function(r){return '<li><b>'+r[0]+'</b><span>'+r[1]+'</span></li>';}).join('')+'</ul>';
     html+='<p class="name-note">'+esc(D.out.hidden)+'</p>';
     html+='<p class="name-note">'+esc(D.out.name_note)+'</p>';
